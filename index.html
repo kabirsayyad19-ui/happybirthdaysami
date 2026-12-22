@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Sami • 29 Dec</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #030306;
+      color: #f3f3f5;
+      overflow: hidden;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #040408;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.92);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 71%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 44%, #150914 0%, #05040a 68%, #020205 100%);
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud {
+      position: absolute;
+      font-size: 9.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.48);
+      letter-spacing: 0.6px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hud-tl { top: 12px; left: 14px; }
+    .hud-tr { top: 12px; right: 14px; text-align: right; }
+    .hud-bl { bottom: 10px; left: 14px; }
+    .hud-br { bottom: 10px; right: 14px; text-align: right; color: rgba(255, 215, 180, 0.42); }
+    .hud .accent { color: #ff3860; font-weight: 600; }
+    .hud .gold { color: #f6c98e; font-weight: 600; }
+    .hud .val { color: rgba(255, 255, 255, 0.86); }
+
+    /* CINEMATIC OPENING TITLE */
+    .hero-title {
+      position: absolute;
+      top: 14%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+      pointer-events: none;
+    }
+    .hero-title.show { opacity: 1; transform: translateY(0) scale(1); }
+    .hero-title .sub {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #f6c98e;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+    .hero-title .main {
+      font-size: clamp(26px, 7.2vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+      text-shadow: 0 4px 28px rgba(255, 48, 92, 0.42);
+    }
+    .hero-title span.dot { color: #ff2e55; }
+
+    /* CLASSY FINALE CARD */
+    .end-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 8%;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      pointer-events: none;
+      text-align: center;
+    }
+    .end-card.show { opacity: 1; transform: scale(1); }
+    .end-card .line {
+      width: 46px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #f6c98e, transparent);
+      margin-bottom: 12px;
+    }
+    .end-card h1 {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: clamp(24px, 6.8vw, 33px);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: -0.2px;
+      text-shadow: 0 0 28px rgba(255, 50, 95, 0.55);
+    }
+    .end-card p {
+      font-size: 11.5px;
+      letter-spacing: 3.8px;
+      color: #ff476e;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .end-card .date-tag {
+      margin-top: 10px;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: #f6c98e;
+      opacity: 0.85;
+    }
+
+    /* VS CODE PANEL */
+    .editor-panel {
+      flex: 0 0 28%;
+      min-height: 170px;
+      background: #0a0a10;
+      display: flex;
+      flex-direction: column;
+      margin: 0 8px 8px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    .editor-titlebar {
+      height: 24px;
+      background: #12121a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ff5f56; }
+    .dots i:nth-child(2) { background: #ffbd2e; }
+    .dots i:nth-child(3) { background: #27c93f; }
+
+    .editor-tabs {
+      display: flex;
+      background: #0e0e15;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .editor-tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 5px 10px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.42);
+      white-space: nowrap;
+      border-bottom: 1.5px solid transparent;
+      transition: all 0.25s;
+    }
+    .tab.active {
+      color: #ffffff;
+      background: #161622;
+      border-bottom-color: #ff3358;
+    }
+
+    .code-body {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.52;
+      overflow: hidden;
+      color: #d6deeb;
+      white-space: pre;
+    }
+    .code-line { display: flex; }
+    .ln {
+      width: 18px;
+      color: rgba(255, 255, 255, 0.22);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .cursor {
+      display: inline-block;
+      width: 6px;
+      height: 12px;
+      background: #f6c98e;
+      vertical-align: middle;
+      margin-left: 1px;
+      animation: blink 0.7s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .editor-status {
+      height: 20px;
+      background: #111119;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.42);
+    }
+    .editor-status .heart { color: #ff3358; }
+
+    .c-com { color: #637777; font-style: italic; }
+    .c-kw  { color: #ff5884; }
+    .c-fn  { color: #82aaff; }
+    .c-str { color: #f6c98e; }
+    .c-num { color: #5ef2d6; }
+
+    /* CLASSY START OVERLAY */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #1b0915 0%, #040408 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 40;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .start-overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .ring-emblem {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 201, 142, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(255, 38, 77, 0.28), inset 0 0 22px rgba(246, 201, 142, 0.14);
+      animation: floatEmblem 2.8s ease-in-out infinite;
+    }
+    @keyframes floatEmblem {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .pulse-heart {
+      font-size: 36px;
+      color: #ff264d;
+      text-shadow: 0 0 24px rgba(255, 38, 77, 0.85);
+      animation: beat 1.3s ease-in-out infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .start-overlay h2 {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .start-overlay p {
+      font-size: 10.5px;
+      letter-spacing: 3.2px;
+      color: #f6c98e;
+      text-transform: uppercase;
+    }
+    .start-btn {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #ff224a, #e84570);
+      color: #fff;
+      border: 1px solid rgba(246, 201, 142, 0.4);
+      padding: 13px 32px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 34, 74, 0.42);
+    }
+
+    .top-btns {
+      position: absolute;
+      top: 56px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+    .pill-btn {
+      background: rgba(18, 16, 26, 0.72);
+      border: 1px solid rgba(246, 201, 142, 0.24);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 10px;
+      padding: 5px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="song.mp3" type="audio/mpeg" />
+    <source src="song.m4a" type="audio/mp4" />
+  </audio>
+
+  <div class="app">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage"></canvas>
+
+      <div class="hud hud-tl">
+        <div>SAMI_29DEC.hbd</div>
+        <div>frame <span class="val" id="hudFrame">0000</span> / 0600</div>
+        <div>state <span class="accent" id="hudState">HEARTS</span></div>
+      </div>
+
+      <div class="hud hud-tr">
+        <div>hearts <span class="val">62</span></div>
+        <div>points <span class="val" id="hudPoints">0</span></div>
+        <div>aura <span class="gold" id="hudAura">GOLD</span></div>
+      </div>
+
+      <div class="hud hud-bl">
+        <div>rot_y <span class="val" id="hudRot">0.0°</span></div>
+        <div>clarity <span class="val" id="hudClarity">100%</span></div>
+      </div>
+
+      <div class="hud hud-br">29 Dec • Sami</div>
+
+      <div class="hero-title" id="heroTitle">
+        <div class="sub">Special Day</div>
+        <div class="main">29 December<span class="dot">.</span></div>
+      </div>
+
+      <div class="end-card" id="endCard">
+        <div class="line"></div>
+        <h1>Happy Birthday Sami</h1>
+        <p>Love u Sami</p>
+        <div class="date-tag">29 DECEMBER • ALWAYS</div>
+      </div>
+
+      <div class="top-btns">
+        <button class="pill-btn" id="musicBtn">♪ ON</button>
+        <button class="pill-btn" id="replayBtn">↻ Replay</button>
+      </div>
+    </div>
+
+    <div class="editor-panel">
+      <div class="editor-titlebar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>sami-bday-3d — VS Code</div>
+      </div>
+      <div class="editor-tabs">
+        <div class="tab active" data-tab="0">hearts.js</div>
+        <div class="tab" data-tab="1">face.js</div>
+        <div class="tab" data-tab="2">aura.glsl</div>
+        <div class="tab" data-tab="3">phrases.json</div>
+        <div class="tab" data-tab="4">finale.glsl</div>
+      </div>
+      <div class="code-body" id="codeBody"></div>
+      <div class="editor-status">
+        <div><span class="heart">♥</span> love &nbsp; <span id="statusLang">JavaScript</span> &nbsp; <span id="statusPos">Ln 1, Col 1</span></div>
+        <div>29 Dec • Love u Sami</div>
+      </div>
+    </div>
+
+    <div class="start-overlay" id="startOverlay">
+      <div class="ring-emblem"><div class="pulse-heart">♥</div></div>
+      <h2>For Sami</h2>
+      <p>29 December Surprise</p>
+      <button class="start-btn" id="startBtn">Tap to Open ♥</button>
+    </div>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const startOverlay = document.getElementById("startOverlay");
+    const startBtn = document.getElementById("startBtn");
+
+    const PHOTO_CANDIDATES = ["sami.jpg", "sami.jpeg", "sami.png", "Sami.jpg", "171929.jpg"];
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const stageWrap = document.getElementById("stageWrap");
+
+    const hudFrame = document.getElementById("hudFrame");
+    const hudState = document.getElementById("hudState");
+    const hudPoints = document.getElementById("hudPoints");
+    const hudAura = document.getElementById("hudAura");
+    const hudRot = document.getElementById("hudRot");
+    const hudClarity = document.getElementById("hudClarity");
+    const heroTitle = document.getElementById("heroTitle");
+    const endCard = document.getElementById("endCard");
+    const codeBody = document.getElementById("codeBody");
+    const statusLang = document.getElementById("statusLang");
+    const statusPos = document.getElementById("statusPos");
+    const tabs = document.querySelectorAll(".tab");
+
+    const CODE_SNIPPETS = [
+      {
+        lang: "JavaScript",
+        lines: [
+          "// starry night + floating red hearts (29 Dec)",
+          "for (const h of hearts) {",
+          "  h.y -= h.speed * 0.45;",
+          "  drawRedHeart(h.x, h.y, h.z, h.size);",
+          "}",
+          "launchShootingStar(nightSky, goldTrail);"
+        ]
+      },
+      {
+        lang: "JavaScript",
+        lines: [
+          "// swirling stardust assembling Sami's face",
+          "const face3D = (u, v, img) => {",
+          "  const lum = samplePortrait(img, u, v);",
+          "  const z = dome(u, v) * 0.42 + lum * 0.25;",
+          "  return vec3(u, v, z);",
+          "};",
+          "p = mix(stardust(t), face3D(u, v, sami), t);"
+        ]
+      },
+      {
+        lang: "GLSL",
+        lines: [
+          "// rose-gold orbital halo + HD glass shimmer",
+          "vec3 portrait = texture2D(samiHD, uv).rgb;",
+          "float ring = orbitalHalo(uv, rotY, GOLD);",
+          "float shine = glassSweep(uv, t);",
+          "gl_FragColor = vec4(portrait + ring + shine, 1.0);"
+        ]
+      },
+      {
+        lang: "JSON",
+        lines: [
+          "[",
+          '  { "date": "29 December" },',
+          '  { "wish": "Happy Birthday Sami" },',
+          '  { "note": "Love u Sami" },',
+          '  { "vibe": "Always special ♥" }',
+          "]"
+        ]
+      },
+      {
+        lang: "GLSL",
+        lines: [
+          "// golden-crimson stardust finale",
+          "float d = t - vanishTime;",
+          "p = start + breeze(start, t) * d * 1.4;",
+          "alpha *= 1.0 - smoothstep(0.2, 2.1, d);",
+          "// Happy Birthday Sami • Love u Sami ♥"
+        ]
+      }
+    ];
+
+    function highlightLine(raw) {
+      let s = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      if (s.trim().startsWith("//")) return `<span class="c-com">${s}</span>`;
+      s = s.replace(/(".*?"|'.*?')/g, '<span class="c-str">$1</span>');
+      s = s.replace(/\b(const|for|of|return|float|vec3|vec4)\b/g, '<span class="c-kw">$1</span>');
+      s = s.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="c-num">$1</span>');
+      s = s.replace(/\b(drawRedHeart|launchShootingStar|samplePortrait|dome|mix|stardust|texture2D|orbitalHalo|glassSweep|smoothstep|breeze)\b/g, '<span class="c-fn">$1</span>');
+      return s;
+    }
+
+    function renderCode(tabIdx, progress) {
+      tabs.forEach((t, i) => t.classList.toggle("active", i === tabIdx));
+      const snip = CODE_SNIPPETS[tabIdx];
+      statusLang.textContent = snip.lang;
+
+      const fullText = snip.lines.join("\n");
+      const totalChars = fullText.length;
+      const shownChars = Math.min(totalChars, Math.floor(progress * totalChars * 1.15));
+      const slice = fullText.slice(0, shownChars);
+      const shownLines = slice.split("\n");
+
+      let html = "";
+      for (let i = 0; i < shownLines.length; i++) {
+        const isLast = i === shownLines.length - 1;
+        html += `<div class="code-line"><span class="ln">${i + 1}</span><span>${highlightLine(shownLines[i])}${isLast ? '<span class="cursor"></span>' : ''}</span></div>`;
+      }
+      codeBody.innerHTML = html;
+      statusPos.textContent = `Ln ${shownLines.length}, Col ${shownLines[shownLines.length - 1].length + 1}`;
+    }
+
+    let W = 360, H = 520, DPR = 1;
+    function resize() {
+      const rect = stageWrap.getBoundingClientRect();
+      W = rect.width;
+      H = rect.height;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // ============================================================
+    // 1. CLASSY STARFIELD + SHOOTING STARS
+    // ============================================================
+    const stars = Array.from({ length: 64 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.85,
+      r: 0.6 + Math.random() * 1.3,
+      phase: Math.random() * Math.PI * 2,
+      speed: 1.2 + Math.random() * 2.0,
+      gold: Math.random() > 0.55
+    }));
+
+    function drawNightSky(t) {
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const a = 0.18 + (Math.sin(t * s.speed + s.phase) * 0.5 + 0.5) * 0.55;
+        ctx.fillStyle = s.gold
+          ? `rgba(246, 205, 148, ${a.toFixed(2)})`
+          : `rgba(255, 255, 255, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3 Scheduled Classy Shooting Stars across the 20s loop
+      const meteors = [
+        { start: 0.8, dur: 1.35, x0: 0.15, y0: 0.08, dx: 0.65, dy: 0.24 },
+        { start: 9.6, dur: 1.25, x0: 0.88, y0: 0.12, dx: -0.68, dy: 0.22 },
+        { start: 17.5, dur: 1.3, x0: 0.18, y0: 0.14, dx: 0.72, dy: 0.26 }
+      ];
+
+      for (const m of meteors) {
+        if (t >= m.start && t <= m.start + m.dur) {
+          const p = (t - m.start) / m.dur;
+          const fade = Math.sin(p * Math.PI);
+          const hx = (m.x0 + m.dx * p) * W;
+          const hy = (m.y0 + m.dy * p) * H;
+          const tx = (m.x0 + m.dx * Math.max(0, p - 0.22)) * W;
+          const ty = (m.y0 + m.dy * Math.max(0, p - 0.22)) * H;
+
+          const grad = ctx.createLinearGradient(hx, hy, tx, ty);
+          grad.addColorStop(0, `rgba(255, 240, 210, ${(fade * 0.95).toFixed(2)})`);
+          grad.addColorStop(0.4, `rgba(246, 201, 142, ${(fade * 0.45).toFixed(2)})`);
+          grad.addColorStop(1, "rgba(255, 80, 120, 0)");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 250, 235, ${fade.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // ============================================================
+    // 2. SMALL VISIBLE RED HEARTS (CALM & ELEGANT)
+    // ============================================================
+    const HEART_COUNT = 62;
+    const hearts = Array.from({ length: HEART_COUNT }, () => ({
+      x: (Math.random() - 0.5) * 3.4,
+      y: (Math.random() - 0.5) * 3.2,
+      z: (Math.random() - 0.5) * 2.2,
+      vy: 0.0036 + Math.random() * 0.0044,
+      swayAmp: 0.0017 + Math.random() * 0.002,
+      swayFreq: 0.55 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      size: 5.2 + Math.random() * 6.2,
+      shade: Math.random()
+    }));
+
+    function drawSingleHeart(cx, cy, size, alpha, shade) {
+      ctx.fillStyle = `rgba(255, 28, 68, ${(alpha * 0.24).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy + size * 0.12, size * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      const r = 255;
+      const g = Math.floor(20 + shade * 38);
+      const b = Math.floor(46 + shade * 40);
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+
+      ctx.beginPath();
+      const topCurveHeight = size * 0.34;
+      ctx.moveTo(cx, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx, cy, cx - size, cy, cx - size, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx - size, cy + (size + topCurveHeight) * 0.58, cx, cy + (size + topCurveHeight) * 0.78, cx, cy + size * 1.1);
+      ctx.bezierCurveTo(cx, cy + (size + topCurveHeight) * 0.78, cx + size, cy + (size + topCurveHeight) * 0.58, cx + size, cy + topCurveHeight);
+      ctx.bezierCurveTo(cx + size, cy, cx, cy, cx, cy + topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawFloatingHearts(t, globalAlpha, rotY, camZ) {
+      if (globalAlpha <= 0.01) return;
+      for (let i = 0; i < hearts.length; i++) {
+        const h = hearts[i];
+        h.y -= h.vy;
+        h.x += Math.sin(t * h.swayFreq + h.phase) * h.swayAmp;
+
+        if (h.y < -1.85) {
+          h.y = 1.85;
+          h.x = (Math.random() - 0.5) * 3.4;
+        }
+
+        const p = project(h.x, h.y, h.z, rotY * 0.35, camZ);
+        if (!p) continue;
+
+        const pulse = 0.92 + Math.sin(t * 2.0 + h.phase) * 0.1;
+        const pxSize = Math.max(4.4, Math.min(12.5, h.size * (p.scale / 215) * pulse));
+        const edgeFade = Math.max(0, Math.min(1, 1 - Math.abs(h.y) / 1.9));
+        drawSingleHeart(p.sx, p.sy, pxSize, globalAlpha * edgeFade * 0.92, h.shade);
+      }
+    }
+
+    // ============================================================
+    // 3. CLASSY 4-POINT DIAMOND SPARKLES + 3D ROSE-GOLD ORBITAL RINGS
+    // ============================================================
+    const sparkles = Array.from({ length: 24 }, (_, i) => ({
+      ang: (i / 24) * Math.PI * 2,
+      rad: 0.96 + Math.random() * 0.34,
+      yOff: (Math.random() - 0.5) * 1.55,
+      speed: (Math.random() > 0.5 ? 1 : -1) * (0.14 + Math.random() * 0.16),
+      phase: Math.random() * Math.PI * 2,
+      size: 4 + Math.random() * 4.5,
+      gold: Math.random() > 0.35
+    }));
+
+    function drawDiamondStar(x, y, size, alpha, isGold) {
+      if (alpha <= 0.03) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = isGold
+        ? `rgba(255, 224, 170, ${alpha.toFixed(2)})`
+        : `rgba(255, 240, 246, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      const inner = size * 0.2;
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? size : inner;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawOrbitalRings(t, alpha, rotY, camZ) {
+      if (alpha <= 0.02) return;
+      const rings = [
+        { rx: 1.06, rz: 0.72, tiltZ: 0.24, tiltX: 0.22, color: "rgba(246, 201, 142,", lw: 1.15, speed: 0.45, dotCol: "#ffe6be" },
+        { rx: 1.15, rz: 0.78, tiltZ: -0.26, tiltX: -0.18, color: "rgba(255, 64, 108,", lw: 0.95, speed: -0.38, dotCol: "#ff6b90" }
+      ];
+
+      const segs = 68;
+      for (const ring of rings) {
+        const cosTZ = Math.cos(ring.tiltZ), sinTZ = Math.sin(ring.tiltZ);
+        const cosTX = Math.cos(ring.tiltX), sinTX = Math.sin(ring.tiltX);
+
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          let x = Math.cos(a) * ring.rx;
+          let y = Math.sin(a) * 0.28;
+          let z = Math.sin(a) * ring.rz;
+
+          // Tilt X & Z
+          const y1 = y * cosTX - z * sinTX;
+          const z1 = y * sinTX + z * cosTX;
+          const x2 = x * cosTZ - y1 * sinTZ;
+          const y2 = x * sinTZ + y1 * cosTZ - 0.04;
+
+          const p = project(x2, y2, z1, rotY, camZ);
+          if (!p) continue;
+          if (!started) { ctx.moveTo(p.sx, p.sy); started = true; }
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.strokeStyle = `${ring.color} ${(alpha * 0.42).toFixed(2)})`;
+        ctx.lineWidth = ring.lw;
+        ctx.stroke();
+
+        // Orbiting glowing star-glints riding along each ring
+        for (let k = 0; k < 2; k++) {
+          const a = t * ring.speed + k * Math.PI;
+          let x = Math.cos(a) * ring.rx;
+          let y = Math.sin(a) * 0.28;
+          let z = Math.sin(a) * ring.rz;
+          const y1 = y * cosTX - z * sinTX;
+          const z1 = y * sinTX + z * cosTX;
+          const x2 = x * cosTZ - y1 * sinTZ;
+          const y2 = x * sinTZ + y1 * cosTZ - 0.04;
+          const p = project(x2, y2, z1, rotY, camZ);
+          if (p) {
+            drawDiamondStar(p.sx, p.sy, 6.2, alpha * 0.95, k === 0);
+          }
+        }
+      }
+
+      // Floating diamond sparkles around portrait
+      for (const sp of sparkles) {
+        const a = sp.ang + t * sp.speed;
+        const x = Math.cos(a) * sp.rad;
+        const z = Math.sin(a) * sp.rad * 0.7;
+        const p = project(x, sp.yOff, z, rotY, camZ);
+        if (!p) continue;
+        const tw = Math.pow(Math.sin(t * 2.8 + sp.phase) * 0.5 + 0.5, 2);
+        drawDiamondStar(p.sx, p.sy, sp.size * (0.6 + tw * 0.5), alpha * tw * 0.9, sp.gold);
+      }
+    }
+
+    // Finale Golden-Rose Bokeh Celebration Sparks (17.2s -> 20.0s)
+    const finaleSparks = Array.from({ length: 42 }, () => {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.22 + Math.random() * 0.72;
+      return {
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.15,
+        r: 1.5 + Math.random() * 3.2,
+        gold: Math.random() > 0.45,
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+
+    function drawFinaleCelebration(t) {
+      if (t < 17.0) return;
+      const d = t - 17.0;
+      const fade = smoothstep(0, 0.45, d) * (1 - smoothstep(2.2, 3.0, d));
+      const cx = W * 0.5;
+      const cy = H * 0.52;
+
+      for (const sp of finaleSparks) {
+        const x = cx + sp.vx * d * W * 0.24;
+        const y = cy + sp.vy * d * H * 0.22 + d * d * 12;
+        const tw = 0.55 + 0.45 * Math.sin(t * 6 + sp.phase);
+        const a = fade * tw * 0.85;
+        if (a <= 0.02) continue;
+
+        if (sp.r > 3.2) {
+          drawDiamondStar(x, y, sp.r * 1.8, a, sp.gold);
+        } else {
+          ctx.fillStyle = sp.gold
+            ? `rgba(246, 205, 148, ${a.toFixed(2)})`
+            : `rgba(255, 72, 118, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // ============================================================
+    // 4. HD PORTRAIT + PARTICLES + 3D TEXT RIBBONS
+    // ============================================================
+    let particles = [];
+    let portraitCanvas = null;
+
+    const textRibbons = [
+      { text: "Happy Birthday Sami", color: "#ffffff", y: -1.04, r: 1.04, speed: 0.16 },
+      { text: "Love u Sami  ♥  29 Dec", color: "#f6c98e", y: -0.84, r: 1.12, speed: -0.14 },
+      { text: "Happy Birthday Sami  ♥  Love u Sami", color: "#ff4d72", y: 0.84, r: 1.12, speed: 0.15 },
+      { text: "29 December  •  Love u Sami", color: "#ffffff", y: 1.04, r: 1.02, speed: -0.16 }
+    ];
+
+    const TOTAL_DURATION = 20.0;
+    let isStarted = false;
+    let startTime = performance.now();
+
+    function buildFaceFromImage(img) {
+      const iw = img.width;
+      const ih = img.height;
+      const aspect = ih / iw;
+
+      let sx, sy, sw, sh;
+      if (aspect > 1.65) {
+        const cropSize = iw * 0.44;
+        sx = iw * 0.56 - cropSize / 2;
+        sy = ih * 0.415 - cropSize / 2;
+        sw = cropSize;
+        sh = cropSize;
+      } else {
+        const cropSize = Math.min(iw, ih) * 0.86;
+        sx = (iw - cropSize) / 2;
+        sy = (ih - cropSize) * 0.34;
+        sw = cropSize;
+        sh = cropSize;
+      }
+
+      const HD = 512;
+      const pCan = document.createElement("canvas");
+      pCan.width = HD;
+      pCan.height = HD;
+      const pCtx = pCan.getContext("2d");
+
+      pCtx.clearRect(0, 0, HD, HD);
+      pCtx.drawImage(img, sx, sy, sw, sh, 0, 0, HD, HD);
+
+      pCtx.globalCompositeOperation = "destination-in";
+      pCtx.save();
+      pCtx.translate(HD / 2, HD / 2);
+      pCtx.scale(0.86, 0.96);
+      const grad = pCtx.createRadialGradient(0, 0, HD * 0.33, 0, 0, HD * 0.49);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.76, "rgba(255,255,255,0.96)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      pCtx.fillStyle = grad;
+      pCtx.beginPath();
+      pCtx.arc(0, 0, HD * 0.5, 0, Math.PI * 2);
+      pCtx.fill();
+      pCtx.restore();
+      pCtx.globalCompositeOperation = "source-over";
+      portraitCanvas = pCan;
+
+      const S = 96;
+      const off = document.createElement("canvas");
+      off.width = S;
+      off.height = S;
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      octx.drawImage(img, sx, sy, sw, sh, 0, 0, S, S);
+      const imgData = octx.getImageData(0, 0, S, S).data;
+
+      particles = [];
+      for (let py = 0; py < S; py++) {
+        for (let px = 0; px < S; px++) {
+          const nx = (px / (S - 1)) * 2 - 1;
+          const ny = (py / (S - 1)) * 2 - 1;
+
+          const ovalDist = (nx * nx) / 0.74 + (ny * ny) / 0.92;
+          if (ovalDist > 1.0) continue;
+
+          const idx = (py * S + px) * 4;
+          const r = Math.min(255, imgData[idx] * 1.08);
+          const g = Math.min(255, imgData[idx + 1] * 1.08);
+          const b = Math.min(255, imgData[idx + 2] * 1.08);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          const dome = Math.sqrt(Math.max(0, 1 - ovalDist));
+          const fz = dome * 0.34 + lum * 0.18;
+          const edgeAlpha = Math.min(1, (1 - ovalDist) * 3.4);
+
+          particles.push({
+            sx: (Math.random() - 0.5) * 3.6,
+            sy: (Math.random() - 0.5) * 2.2,
+            sz: (Math.random() - 0.5) * 2.2,
+            tx: nx * 0.94,
+            ty: ny * 0.98 - 0.04,
+            tz: fz,
+            r, g, b,
+            edgeAlpha,
+            orderY: (1 - (ny + 1) / 2),
+            seed: Math.random() * 100,
+            windX: 0.95 + Math.random() * 1.15,
+            windY: -0.85 - Math.random() * 1.05,
+            windZ: (Math.random() - 0.5) * 1.1
+          });
+        }
+      }
+    }
+
+    function project(x, y, z, rotY, camZ) {
+      const cos = Math.cos(rotY);
+      const sin = Math.sin(rotY);
+      const rx = x * cos - z * sin;
+      const rz = x * sin + z * cos;
+      const dz = rz + camZ;
+      if (dz <= 0.25) return null;
+      const fov = Math.min(W, H) * 0.98;
+      const scale = fov / dz;
+      return {
+        sx: W * 0.5 + rx * scale,
+        sy: H * 0.49 + y * scale,
+        scale,
+        dz
+      };
+    }
+
+    function drawGridFloor(rotY, camZ) {
+      const floorY = 1.62;
+      const span = 5.2;
+      const step = 0.52;
+      ctx.lineWidth = 0.7;
+
+      for (let gx = -span; gx <= span; gx += step) {
+        const p1 = project(gx, floorY, -span, rotY * 0.3, camZ);
+        const p2 = project(gx, floorY, span, rotY * 0.3, camZ);
+        if (!p1 || !p2) continue;
+        const fade = Math.max(0, 1 - Math.abs(gx) / span) * 0.13;
+        ctx.strokeStyle = `rgba(235, 195, 175, ${fade})`;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+
+      for (let gz = -span; gz <= span; gz += step) {
+        const p1 = project(-span, floorY, gz, rotY * 0.3, camZ);
+        const p2 = project(span, floorY, gz, rotY * 0.3, camZ);
+        if (!p1 || !p2) continue;
+        const fade = Math.max(0, 1 - Math.abs(gz) / span) * 0.13;
+        ctx.strokeStyle = `rgba(235, 195, 175, ${fade})`;
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+    }
+
+    function drawOrbitingTextRibbons(t, alpha, rotY, camZ) {
+      if (alpha <= 0.02) return;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (const rib of textRibbons) {
+        const chars = (rib.text + "   •   " + rib.text + "   •   ").split("");
+        const count = chars.length;
+        for (let i = 0; i < count; i++) {
+          const ch = chars[i];
+          if (ch === " ") continue;
+          const ang = (i / count) * Math.PI * 2 + t * rib.speed;
+          const x = Math.cos(ang) * rib.r;
+          const z = Math.sin(ang) * rib.r * 0.68;
+          const p = project(x, rib.y, z, rotY, camZ);
+          if (!p) continue;
+
+          const depthFactor = Math.max(0.12, Math.min(1, (camZ + 0.4 - p.dz) / 1.35));
+          const fontSize = Math.max(7.5, Math.min(15.5, p.scale * 0.064));
+          ctx.font = `700 ${fontSize.toFixed(1)}px 'SF Mono', Consolas, monospace`;
+          ctx.fillStyle = rib.color;
+          ctx.globalAlpha = alpha * depthFactor * 0.94;
+          ctx.fillText(ch, p.sx, p.sy);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function smoothstep(e0, e1, x) {
+      const v = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return v * v * (3 - 2 * v);
+    }
+
+    function render(now) {
+      requestAnimationFrame(render);
+
+      const t = isStarted ? (((now - startTime) / 1000) % TOTAL_DURATION) : ((now / 1000) % 6.0);
+      const frameNum = Math.min(600, Math.floor((t / TOTAL_DURATION) * 600));
+
+      ctx.fillStyle = "rgba(4, 4, 8, 0.88)";
+      ctx.fillRect(0, 0, W, H);
+
+      let rotY = Math.sin(t * 0.34) * 0.19;
+      let camZ = 3.18;
+
+      if (t >= 7.0 && t <= 14.6) {
+        const zIn = smoothstep(7.0, 9.0, t);
+        const zOut = 1 - smoothstep(12.8, 14.6, t);
+        camZ = 3.18 - (zIn * zOut) * 0.38;
+      }
+
+      hudFrame.textContent = String(frameNum).padStart(4, "0");
+      hudRot.textContent = `${(rotY * 57.3).toFixed(1)}°`;
+
+      let stateName = "HEARTS";
+      let activePoints = 0;
+      let clarityPct = 0;
+      let auraLabel = "STARLIGHT";
+
+      if (!isStarted || t < 3.4) {
+        stateName = "HEARTS";
+        activePoints = 0;
+        clarityPct = 0;
+        auraLabel = "CRIMSON";
+        heroTitle.classList.toggle("show", isStarted && t > 0.25 && t < 3.05);
+        endCard.classList.remove("show");
+        renderCode(0, Math.min(1, t / 3.2));
+      } else if (t < 7.2) {
+        stateName = "ASSEMBLE";
+        const p = (t - 3.4) / 3.8;
+        activePoints = Math.floor(particles.length * p);
+        clarityPct = Math.floor(p * 65);
+        auraLabel = "STARDUST";
+        heroTitle.classList.remove("show");
+        endCard.classList.remove("show");
+        renderCode(1, p);
+      } else if (t < 14.4) {
+        stateName = "SAMI_HD";
+        activePoints = particles.length;
+        clarityPct = 100;
+        auraLabel = "ROSE-GOLD";
+        heroTitle.classList.remove("show");
+        endCard.classList.remove("show");
+        if (t < 10.8) {
+          renderCode(2, (t - 7.2) / 3.6);
+        } else {
+          renderCode(3, (t - 10.8) / 3.6);
+        }
+      } else if (t < 17.3) {
+        stateName = "DISSOLVE";
+        const p = (t - 14.4) / 2.9;
+        activePoints = Math.floor(particles.length * (1 - p));
+        clarityPct = Math.floor((1 - p) * 100);
+        auraLabel = "BREEZE";
+        endCard.classList.remove("show");
+        renderCode(4, p);
+      } else {
+        stateName = "29_DEC";
+        activePoints = 0;
+        clarityPct = 0;
+        auraLabel = "FINALE";
+        endCard.classList.add("show");
+        renderCode(4, 1);
+      }
+
+      hudState.textContent = stateName;
+      hudPoints.textContent = activePoints.toLocaleString();
+      hudAura.textContent = auraLabel;
+      hudClarity.textContent = clarityPct + "%";
+
+      // 1. Starry Night & Shooting Stars
+      drawNightSky(t);
+
+      // 2. Subtle Floor Grid
+      drawGridFloor(rotY, camZ);
+
+      // 3. Calm Floating Red Hearts
+      const heartAlpha = !isStarted
+        ? 0.95
+        : (t < 3.4 ? 1.0 : (t < 14.8 ? 0.34 : 0.82));
+      drawFloatingHearts(t, heartAlpha, rotY, camZ);
+
+      // 4. Cinematic Reveal Pulse Shockwave at 7.2s
+      if (isStarted && t >= 7.1 && t <= 8.7) {
+        const sp = (t - 7.1) / 1.6;
+        const center = project(0, -0.04, 0.2, rotY, camZ);
+        if (center) {
+          const rad = (0.35 + sp * 1.45) * center.scale;
+          const a = (1 - sp) * (1 - sp) * 0.72;
+          ctx.strokeStyle = `rgba(246, 201, 142, ${a.toFixed(2)})`;
+          ctx.lineWidth = 2.2 * (1 - sp * 0.6);
+          ctx.beginPath();
+          ctx.arc(center.sx, center.sy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // 5. Crystal-Clear HD Portrait + Classy Rose-Gold Rim & Glass Shimmer
+      const clearPhotoAlpha = isStarted
+        ? smoothstep(6.5, 7.8, t) * (1 - smoothstep(14.0, 15.1, t))
+        : 0;
+
+      if (portraitCanvas && clearPhotoAlpha > 0.01) {
+        const center = project(0, -0.04, 0.22, rotY, camZ);
+        if (center) {
+          const wPx = center.scale * 1.92 * Math.max(0.84, Math.cos(rotY * 0.75));
+          const hPx = center.scale * 2.02;
+
+          // Rose-gold ambient aura glow
+          const aura = ctx.createRadialGradient(
+            center.sx, center.sy, wPx * 0.22,
+            center.sx, center.sy, wPx * 0.66
+          );
+          aura.addColorStop(0, `rgba(246, 201, 142, ${(clearPhotoAlpha * 0.16).toFixed(3)})`);
+          aura.addColorStop(0.55, `rgba(255, 50, 95, ${(clearPhotoAlpha * 0.18).toFixed(3)})`);
+          aura.addColorStop(1, "rgba(255, 50, 95, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(center.sx, center.sy, wPx * 0.66, 0, Math.PI * 2);
+          ctx.fill();
+
+          // HD Portrait
+          ctx.save();
+          ctx.globalAlpha = clearPhotoAlpha * 0.97;
+          ctx.drawImage(portraitCanvas, center.sx - wPx / 2, center.sy - hPx / 2, wPx, hPx);
+
+          // Subtle diagonal glass-light shimmer sweep across portrait at 8.8s & 12.0s
+          const sweepWindows = [8.6, 11.8];
+          for (const sw of sweepWindows) {
+            if (t >= sw && t <= sw + 1.3) {
+              const p = (t - sw) / 1.3;
+              ctx.beginPath();
+              ctx.ellipse(center.sx, center.sy, wPx * 0.43, hPx * 0.47, 0, 0, Math.PI * 2);
+              ctx.clip();
+              const sx = center.sx - wPx * 0.8 + p * wPx * 1.6;
+              const shGrad = ctx.createLinearGradient(sx - 35, center.sy - hPx * 0.5, sx + 35, center.sy + hPx * 0.5);
+              shGrad.addColorStop(0, "rgba(255,255,255,0)");
+              shGrad.addColorStop(0.5, `rgba(255, 240, 215, ${(Math.sin(p * Math.PI) * 0.24).toFixed(2)})`);
+              shGrad.addColorStop(1, "rgba(255,255,255,0)");
+              ctx.fillStyle = shGrad;
+              ctx.fillRect(center.sx - wPx / 2, center.sy - hPx / 2, wPx, hPx);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      // 6. 3D Rose-Gold Orbital Rings & Twinkling Diamond Stars
+      const ringAlpha = isStarted
+        ? smoothstep(7.1, 8.2, t) * (1 - smoothstep(13.9, 15.0, t))
+        : 0;
+      drawOrbitalRings(t, ringAlpha, rotY, camZ);
+
+      // 7. 3D Particle Assemble & Golden-Crimson Wind Dissolve
+      if (isStarted && t >= 3.2 && t <= 17.5 && particles.length > 0) {
+        const particleVis = 1 - clearPhotoAlpha * 0.74;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const startA = 3.2 + p.orderY * 1.8;
+          const endA = startA + 1.9;
+          const aProg = smoothstep(startA, endA, t);
+          if (aProg <= 0.005) continue;
+
+          const swirl = (1 - aProg) * 0.48;
+          let x = p.sx + (p.tx - p.sx) * aProg + Math.sin(t * 1.6 + p.seed) * swirl;
+          let y = p.sy + (p.ty - p.sy) * aProg + Math.cos(t * 1.3 + p.seed) * swirl * 0.45;
+          let z = p.sz + (p.tz - p.sz) * aProg;
+
+          let alpha = p.edgeAlpha * Math.min(1, aProg * 1.35) * particleVis;
+
+          if (t > 14.3) {
+            const dStart = 14.3 + (1 - p.orderY) * 0.95;
+            const d = Math.max(0, t - dStart);
+            if (d > 0) {
+              const dSq = d * d;
+              x += p.windX * dSq * 0.42 + Math.sin(t * 2.5 + p.seed) * d * 0.1;
+              y += p.windY * dSq * 0.34;
+              z += p.windZ * d * 0.45;
+              alpha = p.edgeAlpha * (1 - smoothstep(0.15, 1.9, d));
+            }
+          }
+
+          if (alpha <= 0.02) continue;
+
+          const proj = project(x, y, z, rotY, camZ);
+          if (!proj) continue;
+
+          let r = p.r, g = p.g, b = p.b;
+          // Golden-rose stardust tint on dissolve
+          if (t > 14.4) {
+            const dMix = smoothstep(14.4, 16.0, t) * 0.72;
+            const isGold = (i % 3 === 0);
+            r = r + (255 - r) * dMix;
+            g = g + ((isGold ? 210 : 120) - g) * dMix;
+            b = b + ((isGold ? 150 : 165) - b) * dMix;
+          }
+
+          const dotSize = Math.max(1.8, proj.scale * 0.0135);
+          ctx.fillStyle = `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${alpha.toFixed(2)})`;
+          ctx.fillRect(proj.sx - dotSize * 0.5, proj.sy - dotSize * 0.5, dotSize, dotSize);
+        }
+      }
+
+      // 8. Orbiting Text Ribbons
+      const ribbonAlpha = isStarted
+        ? smoothstep(7.2, 8.3, t) * (1 - smoothstep(13.9, 14.9, t))
+        : 0;
+      drawOrbitingTextRibbons(t, ribbonAlpha, rotY, camZ);
+
+      // 9. Finale Celebration Sparks
+      if (isStarted) drawFinaleCelebration(t);
+    }
+
+    function tryLoadPhoto(index) {
+      if (index >= PHOTO_CANDIDATES.length) return;
+      const src = PHOTO_CANDIDATES[index];
+      const img = new Image();
+      img.onload = () => {
+        try {
+          buildFaceFromImage(img);
+        } catch (err) {
+          tryLoadPhoto(index + 1);
+        }
+      };
+      img.onerror = () => tryLoadPhoto(index + 1);
+      img.src = src + "?v=" + Date.now();
+    }
+
+    startBtn.addEventListener("click", () => {
+      startOverlay.classList.add("hide");
+      isStarted = true;
+      startTime = performance.now();
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.92;
+      bgMusic.play().then(() => {
+        musicBtn.textContent = "♪ ON";
+      }).catch(() => {
+        musicBtn.textContent = "♪ OFF";
+      });
+    });
+
+    musicBtn.addEventListener("click", () => {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = "♪ ON";
+        }).catch(() => {});
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = "♪ OFF";
+      }
+    });
+
+    replayBtn.addEventListener("click", () => {
+      startTime = performance.now();
+      if (!bgMusic.paused) {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    requestAnimationFrame(render);
+    tryLoadPhoto(0);
+  </script>
+</body>
+</html>
